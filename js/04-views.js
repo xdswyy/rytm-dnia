@@ -48,7 +48,7 @@ function tiles(d) {
     p = sum(d, 'p'),
     l = 2 * Math.PI * 50,
     left = g.kcal - k,
-    B = d.body || {},
+    B = d.body || d.habits?.length || d.caf || d.alc || {},
     w = lastWeight();
   return `<div class="bento">
 <button class="tile kc" data-a="tab" data-v="food"><span class="lb">Kalorie</span>
@@ -75,7 +75,7 @@ const VW = {
       is = cur === T;
     return (
       head(is ? now(d) : pastArc(d)) +
-      `<div class="cols"><div>${tiles(d)}</div>
+      `<div class="cols"><div>${tiles(d)}${cafHtml(d)}${habitsHtml(d)}</div>
 <section class="col2"><div class="row sp"><h2>Plan dnia</h2>${is ? '<button class="link" data-a="item">Dodaj punkt</button>' : ''}</div>${d.items.length || is ? rail(d) : '<p class="mut">Tego dnia nie było planu. Nadal możesz uzupełnić jedzenie, wodę, kroki i trening.</p>'}</section></div>`
     );
   },
@@ -103,12 +103,12 @@ const VW = {
       `<div class="cols food"><section class="sum card">
 <div class="plate"><svg viewBox="0 0 220 220" aria-hidden="true"><circle class="t" cx="110" cy="110" r="84"/><g transform="rotate(-90 110 110)">${arcs}</g></svg><div><small>${left >= 0 ? 'Zostało' : 'Ponad cel'}</small><strong>${fmt(Math.abs(left))}</strong><small>kcal</small></div></div>
 <p class="mut center">Zjedzone ${fmt(k)} z ${fmt(g.kcal)} kcal</p><div class="mac">${m('Białko', 'p', '--prot')}${m('Tłuszcze', 'f', '--amber')}${m('Węglowodany', 'c', '--sleep')}</div>
-<button class="b main w mt" data-a="addFood" data-v="${mealNow()}">${ic('plus')}Dodaj jedzenie</button></section>
-<div class="meals">${MEALS.map((n, i) => {
+<button class="b main w mt" data-a="addFood" data-v="${mealNow()}">${ic('plus')}Dodaj jedzenie</button>${winHtml()}</section>
+${sugHtml(d)}<div class="meals">${MEALS.map((n, i) => {
         const F = d.food.filter((f) => f.meal === i),
           pr = day(add(cur, -1)).food.some((f) => f.meal === i);
         return `<section class="meal"><div class="row"><i class="dot m${i}"></i><h2 class="g">${n}</h2><span class="mut">${F.length ? fmt(F.reduce((a, f) => a + f.k, 0)) + ' kcal' : ''}</span><button class="ic" data-a="addFood" data-v="${i}" aria-label="Dodaj do: ${n}">${ic('plus')}</button></div>
-${F.length ? `<div class="list">${F.map((f) => `<button class="row" data-a="editEntry" data-v="${f.id}"><span class="g"><b>${h(f.n)}</b><small>${fmt(f.g)} g, białko ${f1(f.p)} g</small></span><span>${fmt(f.k)}</span></button>`).join('')}</div>` : `<p class="mut empty">Nic jeszcze nie dodano.${pr ? ` <button class="link in" data-a="copyMeal" data-v="${i}">Skopiuj z poprzedniego dnia</button>` : ''}</p>`}</section>`;
+${F.length ? `<div class="list">${F.map((f) => `<button class="row" data-a="editEntry" data-v="${f.id}"><span class="g"><b>${h(f.n)}</b><small>${fmt(f.g)} g, białko ${f1(f.p)} g</small></span><span>${fmt(f.k)}</span></button>`).join('')}</div>${F.length > 1 ? `<button class="link" data-a="setNew" data-v="${i}">Zapisz jako zestaw</button>` : ''}` : `<p class="mut empty">Nic jeszcze nie dodano.${pr ? ` <button class="link in" data-a="copyMeal" data-v="${i}">Skopiuj z poprzedniego dnia</button>` : ''}</p>`}</section>`;
       }).join('')}</div>
 <section class="more"><div class="tile wa pool">${wave(d)}<button class="hit" data-a="waterS"><span class="lb">Woda</span><strong>${fmt(d.water)} ml</strong><small>z ${fmt(g.water)} ml</small></button><div class="btns"><button class="b main g" data-a="water" data-v="250">+250</button><button class="b main g" data-a="water" data-v="500">+500</button><button class="b main g" data-a="waterS">Inna</button></div></div>
 <div class="row sp hd"><h2>Moje przepisy</h2><button class="link" data-a="recipe">Nowy przepis</button></div>${db.recipes.length ? `<div class="list">${db.recipes.map((r) => `<button class="row" data-a="recipe" data-v="${r.id}"><span class="g"><b>${h(r.n)}</b><small>${fmt((r.k * r.g) / 100)} kcal w porcji</small></span>${ic('next')}</button>`).join('')}</div>` : '<p class="mut">Zapisz danie, które często jesz, i dodawaj je potem jednym dotknięciem.</p>'}
@@ -125,7 +125,7 @@ ${F.length ? `<div class="list">${F.map((f) => `<button class="row" data-a="edit
         ? `<div class="card live"><div class="g"><small>Trening w toku</small><h2>${h(db.active.name)}</h2></div><button class="b main" data-a="resume">Wróć do treningu</button></div>`
         : '') +
       `<div class="cols train">${is ? weekPlan() : ''}<section class="didit"><div class="row sp"><h2>Wykonane</h2><button class="link" data-a="cardio">Dodaj aktywność</button></div>${d.workouts.length ? `<div class="list">${d.workouts.map((w) => `<button class="row" data-a="wView" data-v="${w.id}"><i class="badge">${ic('ok')}</i><span class="g"><b>${h(w.name)}</b><small>${w.min} min${w.ex?.length ? `, serie: ${w.ex.reduce((a, e) => a + e.sets.length, 0)}` : ''}</small></span>${ic('next')}</button>`).join('')}</div>` : '<p class="mut">Brak treningu tego dnia.</p>'}
-<h2 class="hd">Ćwiczenia</h2><div class="list"><button class="row" data-a="exs"><span class="g"><b>Baza ćwiczeń</b><small>${EX.length} ćwiczeń ze wskazówkami</small></span>${ic('next')}</button><button class="row" data-a="recs"><span class="g"><b>Moje rekordy</b><small>Najlepsze wyniki i postęp w każdym ćwiczeniu</small></span>${ic('next')}</button></div></section>
+<h2 class="hd">Ćwiczenia</h2><div class="list"><button class="row" data-a="exs"><span class="g"><b>Baza ćwiczeń</b><small>${EX.length} ćwiczeń z animacjami</small></span>${ic('next')}</button><button class="row" data-a="routines"><span class="g"><b>Rozgrzewka i rozciąganie</b><small>Zestawy z odliczaniem i animacjami</small></span>${ic('next')}</button><button class="row" data-a="recs"><span class="g"><b>Moje rekordy</b><small>Najlepsze wyniki i postęp w każdym ćwiczeniu</small></span>${ic('next')}</button></div></section>
 <section class="col2"><div class="row sp"><h2>Moje plany</h2><button class="link" data-a="plan">Utwórz własny plan</button></div>${is ? '' : '<p class="mut" style="margin-bottom:10px">Trening z planu możesz zacząć tylko dziś.</p>'}<div class="plans">${db.plans.map((p) => `<article class="card plan"><button data-a="plan" data-v="${p.id}" aria-label="Edytuj plan ${h(p.name)}"><h3>${h(p.name)}</h3><p>${h(p.ex.map((e) => e.n).join(', '))}</p></button><div class="row sp"><small>${p.days?.length ? `<b>${dayList(p.days)}</b> o ${p.t}` : 'Bez przypisanych dni'}<br>Serie: ${p.ex.reduce((a, e) => a + e.s, 0)}, około ${planMin(p)} min</small><button class="b main" data-a="start" data-v="${p.id}" ${is ? '' : 'disabled'}>Zacznij</button></div></article>`).join('') || '<p class="mut">Utwórz pierwszy plan.</p>'}</div></section></div>`
     );
   },
@@ -156,7 +156,7 @@ ${F.length ? `<div class="list">${F.map((f) => `<button class="row" data-a="edit
           [90, '90 dni'],
         ],
         rng,
-      )}<div class="card" id="mc">${chart('main', METR[met], series(rng, METR[met].get))}</div></section>
+      )}<div class="card" id="mc">${chart('main', METR[met], series(rng, METR[met].get))}</div>${awardsHtml()}</section>
 <section class="col2"><div class="card"><div class="row sp month"><button class="ic" data-a="mon" data-v="-1" aria-label="Poprzedni miesiąc">${ic('back')}</button><h2>${nm}</h2><button class="ic" data-a="mon" data-v="1" aria-label="Następny miesiąc" ${hmo >= T.slice(0, 7) ? 'disabled' : ''}>${ic('next')}</button></div><div class="cal">${[1, 2, 3, 4, 5, 6, 0].map((x) => `<small>${DOW[x]}</small>`).join('')}${D.map(
         (s, i) => {
           const d = db.days[s] || blank();
@@ -164,7 +164,7 @@ ${F.length ? `<div class="list">${F.map((f) => `<button class="row" data-a="edit
         },
       ).join(
         '',
-      )}</div><p class="note">Obwódka to kalorie względem celu, zielona kropka to trening. Dotknij dnia, aby go otworzyć.</p></div>
+      )}</div><p class="note">Obwódka to kalorie względem celu, zielona kropka to trening. Dotknij dnia, aby go otworzyć.</p></div><div class="list mt"><button class="row" data-a="report2"><span class="g"><b>Raport miesiąca</b><small>Obraz z podsumowaniem do wysłania znajomym</small></span>${ic('next')}</button>${adult() ? `<button class="row" data-a="photos"><span class="g"><b>Zdjęcia sylwetki</b><small>Porównanie przed i po, tylko na telefonie</small></span>${ic('next')}</button>` : ''}</div>
 ${
   ok.length
     ? `<h2 class="hd">Zapisane dni</h2><div class="list">${ok
@@ -202,6 +202,7 @@ ${
         ],
         db.theme,
       )}
+${modsHtml()}
 <h2 class="hd">Twoje dane</h2><p class="mut">Wszystko jest zapisane tylko na tym urządzeniu. Usunięcie aplikacji usuwa też dane, więc co jakiś czas zrób kopię.</p><div class="btns mt"><button class="b g" data-a="backup">Zapisz kopię</button><button class="b g" data-a="restore">Wczytaj kopię</button></div>${er.length ? '<button class="b w" style="margin-top:8px" data-a="report">Zapisz raport błędów</button>' : ''}<button class="link danger" data-a="wipe">Usuń wszystkie dane</button></section>
 <section class="col2"><div class="row sp"><h2>Stały plan tygodnia</h2><button class="link" data-a="tpl">Dodaj punkt</button></div>${
         weekRules().length

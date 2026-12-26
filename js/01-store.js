@@ -13,6 +13,12 @@ const fresh = () => ({
   recent: [],
   plans: clone(PLANS),
   shop: [],
+  sets: [],
+  habits: [],
+  mods: { habits: true, caf: true },
+  win: null,
+  badges: {},
+  chall: [],
   active: null,
   theme: '',
 });
@@ -51,6 +57,7 @@ try {
   mem = true;
 }
 function save() {
+  laterBadges();
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
     mem = false;

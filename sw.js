@@ -1,36 +1,42 @@
-// Pliki aplikacji działają offline, a nowe wersje pobierają się w tle.
-const C = 'rytm-6',
-  F = [
-    './',
-    'index.html',
-    'app.css',
-    'js/data.js',
-    'js/00-core.js',
-    'js/01-store.js',
-    'js/02-sheet.js',
-    'js/03-sky.js',
-    'js/04-views.js',
-    'js/05-progress.js',
-    'js/06-food.js',
-    'js/07-plan.js',
-    'js/08-training.js',
-    'js/09-files.js',
-    'js/10-actions.js',
-    'js/11-setup.js',
-    'js/12-main.js',
-    'manifest.webmanifest',
-    'vendor/zxing.min.js',
-    'fonts/sans.woff2',
-    'fonts/sans-ext.woff2',
-    'icons/icon-180.png',
-    'icons/icon-192.png',
-    'icons/icon-512.png',
-  ];
+// Każda wersja ma własny komplet plików. Po każdej zmianie w aplikacji podnieś numer w stałej C.
+const C = 'rytm-7';
+const F = [
+  './',
+  'index.html',
+  'app.css',
+  'js/data.js',
+  'js/00-core.js',
+  'js/01-store.js',
+  'js/02-sheet.js',
+  'js/03-sky.js',
+  'js/04-views.js',
+  'js/05-progress.js',
+  'js/06-food.js',
+  'js/07-plan.js',
+  'js/08-training.js',
+  'js/09-files.js',
+  'js/10-actions.js',
+  'js/11-setup.js',
+  'js/12-figures.js',
+  'js/13-routines.js',
+  'js/14-habits.js',
+  'js/15-quick.js',
+  'js/16-awards.js',
+  'js/17-photos.js',
+  'js/20-main.js',
+  'manifest.webmanifest',
+  'vendor/zxing.min.js',
+  'fonts/sans.woff2',
+  'fonts/sans-ext.woff2',
+  'icons/icon-180.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+];
 self.addEventListener('install', (e) =>
   e.waitUntil(
     caches
       .open(C)
-      .then((c) => c.addAll(F))
+      .then((c) => c.addAll(F.map((f) => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   ),
 );
@@ -49,16 +55,9 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(
     caches.open(C).then(async (c) => {
-      const hit = await c.match(e.request, { ignoreSearch: true }),
-        net = fetch(e.request, { cache: 'no-cache' }).then((r) => {
-          if (r.ok) c.put(e.request, r.clone());
-          return r;
-        });
-      if (hit) {
-        e.waitUntil(net.catch(() => {}));
-        return hit;
-      }
-      return net.catch(() => (e.request.mode === 'navigate' ? c.match('./') : Response.error()));
+      const hit = await c.match(e.request, { ignoreSearch: true });
+      if (hit) return hit;
+      return fetch(e.request).catch(() => (e.request.mode === 'navigate' ? c.match('./') : Response.error()));
     }),
   );
 });

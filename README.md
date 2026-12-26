@@ -10,7 +10,7 @@ Otwórz adres aplikacji w Safari, wybierz Udostępnij, a potem „Do ekranu pocz
 
 - `index.html`, `app.css`: układ i wygląd
 - `js/`: kod aplikacji podzielony na obszary, ładowany w kolejności numerów
-- `sw.js`: działanie offline. Po zmianie plików podnieś numer wersji w stałej `C`
+- `sw.js`: działanie offline. Po każdej zmianie plików podnieś numer wersji w stałej `C`, inaczej telefony nie pobiorą nowej wersji
 - `vendor/`: skaner kodów ZXing i licencje
 
 Nie ma etapu budowania. Do uruchomienia lokalnie wystarczy `python3 -m http.server`.

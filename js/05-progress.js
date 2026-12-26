@@ -197,7 +197,7 @@ function exSheet(n) {
     kg = r?.H.some((x) => x.b.kg);
   sheet(
     n,
-    `${e ? `<p class="mut">${h(e.g)}. ${h(e.t)}</p>` : ''}${
+    `${figFor(n, 'big')}${e ? `<p class="mut">${h(e.g)}. ${h(e.t)}</p>` : ''}${
       r
         ? `<div class="card mt"><small>Rekord</small><p class="big">${setT(r.best, u)}</p><small>${dlong(r.bs)}</small></div>${
             r.H.length > 1

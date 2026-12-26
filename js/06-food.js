@@ -38,6 +38,7 @@ function results(q) {
   const it = (f, i) =>
     `<button class="row" data-a="food" data-v="${i}"><span class="g"><b>${h(f.n)}</b><small class="num">${f.b ? h(f.b) + ', ' : ''}${fmt(f.k)} kcal w 100 g</small></span></button>`;
   return (
+    (w.length ? '' : quickSheet()) +
     (web.length ? `<h3 class="mt">Z Open Food Facts</h3><div class="list">${W.map(it).join('')}</div>` : '') +
     (L.length
       ? `<h3 class="mt" style="margin-bottom:8px">${w.length ? 'Na telefonie' : db.favs.length || db.recent.length ? 'Ulubione i ostatnie' : 'Popularne'}</h3><div class="list">${L.map((f, i) => it(f, i + web.length)).join('')}</div>`

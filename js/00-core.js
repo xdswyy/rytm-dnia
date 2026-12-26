@@ -39,6 +39,8 @@ const mn = (t) => {
   };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const P = {
+  dots: 'M5 12h.01M12 12h.01M19 12h.01',
+  steps: 'M4 16l5-9 4 6 3-4 4 7M4 20h16',
   scale: 'M5 5h14v15H5zM8.500 9.500a5 5 0 0 1 7 0L13.500 12h-3z',
   chart: 'M5 20v-7M12 20V5M19 20v-11',
   drop: 'M12 3.5c3.500 4.200 6 7 6 10.300a6 6 0 0 1-12 0C6 10.500 8.500 7.700 12 3.500z',

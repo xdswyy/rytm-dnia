@@ -65,6 +65,7 @@ const N = (v, d = 0) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : d)
   S = (v) => String(v ?? '').slice(0, 120),
   I = (v) => S(v).replace(/[^\w-]/g, '') || id(),
   TM = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '12:00');
+const DAY = /^\d{4}-\d\d-\d\d$/;
 function sane(o) {
   if (!o || typeof o !== 'object' || o.v !== 1 || !o.days) throw 0;
   const g = (x) => Object.fromEntries(Object.entries(fresh().goals).map(([k, v]) => [k, N(x?.[k], v) || v])),
@@ -86,6 +87,9 @@ function sane(o) {
       days[k] = {
         planned: !!d.planned,
         goals: g(d.goals),
+        ...(Array.isArray(d.habits) ? { habits: d.habits.map(I) } : {}),
+        ...(d.caf ? { caf: N(d.caf) } : {}),
+        ...(d.alc ? { alc: N(d.alc) } : {}),
         water: N(d.water),
         steps: N(d.steps),
         items: A(d.items).map((i) => ({
@@ -151,6 +155,28 @@ function sane(o) {
     favs: A(o.favs).map(fd),
     recent: A(o.recent).map(fd),
     shop: A(o.shop).map((x) => ({ id: I(x.id), n: S(x.n), g: N(x.g), ok: !!x.ok })),
+    habits: A(o.habits).map((x) => ({ id: I(x.id), n: S(x.n) })),
+    sets: A(o.sets).map((x) => ({
+      id: I(x.id),
+      n: S(x.n),
+      meal: ml(x.meal) ?? 0,
+      items: A(x.items).map((f) => ({
+        ...fd(f),
+        meal: ml(f.meal) ?? 0,
+        ...(f.src ? { src: fd(f.src) } : {}),
+      })),
+    })),
+    mods: { habits: o.mods?.habits !== false, caf: o.mods?.caf !== false },
+    win:
+      o.win && TM(o.win.a) === o.win.a && TM(o.win.b) === o.win.b && winMin(o.win) >= 600
+        ? { a: o.win.a, b: o.win.b }
+        : null,
+    badges: Object.fromEntries(
+      BDG.filter((b) => DAY.test(o.badges?.[b[0]])).map((b) => [b[0], o.badges[b[0]]]),
+    ),
+    chall: A(o.chall)
+      .filter((c) => CH0.some((x) => x[0] === c.k) && DAY.test(c.s))
+      .map((c) => ({ k: c.k, s: c.s, ...(DAY.test(c.won) ? { won: c.won } : {}) })),
     plans: A(o.plans).map((p) => ({
       id: I(p.id),
       name: S(p.name),

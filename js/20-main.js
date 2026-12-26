@@ -68,6 +68,7 @@ function roll() {
     cur === T &&
     !dlg.open &&
     !su &&
+    !rp &&
     !$('#wk').classList.contains('on') &&
     !$('main').contains(document.activeElement)
   )
@@ -88,12 +89,25 @@ if (db.active) wk();
 if (needSetup()) openSetup();
 if (broken) toast('Zapis był uszkodzony. Możesz wczytać kopię zapasową.');
 navigator.storage?.persist?.().catch(() => {});
+checkBadges(true);
+/* Nowa wersja pobiera się w tle. Gdy jest gotowa, wystarczy jedno dotknięcie. */
 if (
   'serviceWorker' in navigator &&
   /^https?:$/.test(location.protocol) &&
   document.querySelector('link[rel=manifest]')
-)
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker
+    .register('sw.js', { updateViaCache: 'none' })
+    .then((r) => {
+      document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => {}));
+    })
+    .catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (had) $('#upd').hidden = false;
+  });
+}
+$('#upd').addEventListener('click', () => location.reload());
 
 document.addEventListener('submit', (e) => {
   const f = e.target.dataset?.form;
@@ -135,6 +149,7 @@ document.addEventListener('keydown', (e) => {
   if (
     dlg.open ||
     su ||
+    rp ||
     $('#wk').classList.contains('on') ||
     e.ctrlKey ||
     e.metaKey ||

@@ -552,6 +552,8 @@ const A_ = {
           return {
             n: e.n,
             rest: e.rest,
+            goal: e.r,
+            goalSets: e.s,
             sets: Array.from({ length: e.s }, (_, j) => ({
               kg: q?.[Math.min(j, q.length - 1)]?.kg || 0,
               r: e.r,
@@ -679,10 +681,11 @@ const A_ = {
   wipe() {
     ask(
       'Usunąć wszystkie dane?',
-      'Znikną wszystkie dni, przepisy, plany i cele. Tego nie da się cofnąć, jeśli nie masz kopii.',
+      'Znikną wszystkie dni, przepisy, plany, cele i zdjęcia. Tego nie da się cofnąć, jeśli nie masz kopii.',
       'Usuń dane',
       () => {
         db = fresh();
+        idb('readwrite', (s) => s.clear()).catch(() => {});
         first = true;
         try {
           localStorage.removeItem(KEY);

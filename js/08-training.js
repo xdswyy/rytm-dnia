@@ -115,16 +115,17 @@ function wk() {
   }
   document.body.style.overflow = 'hidden';
   $('#wk').innerHTML =
-    `<div class="in"><div class="top"><button class="ic" data-a="wkHide" aria-label="Schowaj trening">${ic('back')}</button><h2>${h(a.name)}</h2><b class="num" id="el"></b></div>${a.ex
+    `<div class="in"><div class="top"><button class="ic" data-a="wkHide" aria-label="Schowaj trening">${ic('back')}</button><h2>${h(a.name)}</h2><b class="num" id="el"></b></div><button class="b w" data-a="rStart" data-v="w${routFor(a.ex.map((e) => e.n))}">Zacznij od rozgrzewki, około ${routMin(ROUT['w' + routFor(a.ex.map((e) => e.n))])} min</button>${a.ex
       .map((e, i) => {
         const u = unit(e.n),
           p = prev(e.n),
           tip = EX.find((x) => x.n === e.n)?.t;
-        return `<section><h2 style="margin:0">${h(e.n)}</h2>${tip ? `<small>${h(tip)}</small><br>` : ''}${p ? `<small class="num"><b>Ostatnio:</b> ${p.map((s) => setT(s, u)).join(', ')}</small>` : ''}<div class="set sethd"><span></span><span>${u ? '' : 'kg'}</span><span>${u ? 'Sekundy' : 'Powt.'}</span><span></span></div>${e.sets.map((s, j) => `<div class="set"><b class="num mut">${j + 1}</b>${u ? '<span></span>' : `<input ${dec} data-w="${i},${j},kg" value="${s.kg || ''}" placeholder="0" aria-label="${h(e.n)}, seria ${j + 1}, kilogramy">`}<input inputmode="numeric" data-w="${i},${j},r" value="${s.r || ''}" placeholder="0" aria-label="${h(e.n)}, seria ${j + 1}, ${u ? 'sekundy' : 'powtórzenia'}"><button class="ok" role="checkbox" aria-checked="${!!s.ok}" data-a="setOk" data-v="${i},${j}" aria-label="Seria ${j + 1} zrobiona">${ic('ok')}</button></div>`).join('')}<button class="link" data-a="setAdd" data-v="${i}">Dodaj serię</button></section>`;
+        const nl = !e.used && !e.sets.some((s) => s.ok) && nextLoad(e);
+        return `<section><div class="row exh"><div class="g"><h2>${h(e.n)}</h2>${tip ? `<small>${h(tip)}</small>` : ''}</div>${figFor(e.n, 'thumb')}</div>${p ? `<small class="num"><b>Ostatnio:</b> ${p.map((s) => setT(s, u)).join(', ')}</small>` : ''}${nl ? `<div class="nl"><span class="g">Ostatnio wyszły wszystkie serie. Spróbuj <b>${nl.l}</b>, jeśli było lekko.</span><button class="b" data-a="useLoad" data-v="${i}">Ustaw</button></div>` : ''}<div class="set sethd"><span></span><span>${u ? '' : 'kg'}</span><span>${u ? 'Sekundy' : 'Powt.'}</span><span></span></div>${e.sets.map((s, j) => `<div class="set"><b class="num mut">${j + 1}</b>${u ? '<span></span>' : `<input ${dec} data-w="${i},${j},kg" value="${s.kg || ''}" placeholder="0" aria-label="${h(e.n)}, seria ${j + 1}, kilogramy">`}<input inputmode="numeric" data-w="${i},${j},r" value="${s.r || ''}" placeholder="0" aria-label="${h(e.n)}, seria ${j + 1}, ${u ? 'sekundy' : 'powtórzenia'}"><button class="ok" role="checkbox" aria-checked="${!!s.ok}" data-a="setOk" data-v="${i},${j}" aria-label="Seria ${j + 1} zrobiona">${ic('ok')}</button></div>`).join('')}<button class="link" data-a="setAdd" data-v="${i}">Dodaj serię</button></section>`;
       })
       .join(
         '',
-      )}<button class="b main w mt" data-a="wkEnd">Zakończ trening</button><button class="b w bad" style="margin-top:8px" data-a="wkDrop">Porzuć trening</button></div>`;
+      )}<button class="b w mt" data-a="rStart" data-v="s${routFor(a.ex.map((e) => e.n))}">Rozciąganie, około ${routMin(ROUT['s' + routFor(a.ex.map((e) => e.n))])} min</button><button class="b main w" style="margin-top:8px" data-a="wkEnd">Zakończ trening</button><button class="b w bad" style="margin-top:8px" data-a="wkDrop">Porzuć trening</button></div>`;
   tick();
 }
 const ms = (s) => ((s / 60) | 0) + ':' + String(s % 60).padStart(2, '0');
