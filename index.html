@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://world.openfoodfacts.org https://search.openfoodfacts.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rytm dnia</title>
+<meta name="description" content="Planer dnia: jedzenie, woda, kroki i trening">
+<meta name="theme-color" id="tc" content="#0c4aa8">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rytm dnia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="cap"></div>
+<main></main>
+<nav aria-label="Główna nawigacja"><div></div></nav>
+<div id="wk"></div>
+<div id="setup" role="region" aria-label="Konfiguracja"></div>
+<div id="rest"><div class="row"><span class="g">Przerwa<br><b class="num" id="rt"></b></span><button class="b" data-a="restP">+30 s</button><button class="b" data-a="restX">Pomiń</button></div></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="sh" id="sh"></div></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script src="js/data.js"></script>
+<script src="js/00-core.js"></script>
+<script src="js/01-store.js"></script>
+<script src="js/02-sheet.js"></script>
+<script src="js/03-sky.js"></script>
+<script src="js/04-views.js"></script>
+<script src="js/05-progress.js"></script>
+<script src="js/06-food.js"></script>
+<script src="js/07-plan.js"></script>
+<script src="js/08-training.js"></script>
+<script src="js/09-files.js"></script>
+<script src="js/10-actions.js"></script>
+<script src="js/11-setup.js"></script>
+<script src="js/12-main.js"></script>
+</body>
+</html>
