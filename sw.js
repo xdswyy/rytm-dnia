@@ -1,5 +1,5 @@
 // Każda wersja ma własny komplet plików. Po każdej zmianie w aplikacji podnieś numer w stałej C.
-const C = 'rytm-7';
+const C = 'rytm-8';
 const F = [
   './',
   'index.html',
@@ -52,7 +52,7 @@ self.addEventListener('activate', (e) =>
 );
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.searchParams.has('t')) return;
   e.respondWith(
     caches.open(C).then(async (c) => {
       const hit = await c.match(e.request, { ignoreSearch: true });

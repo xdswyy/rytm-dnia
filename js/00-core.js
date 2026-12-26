@@ -1,5 +1,7 @@
 // Podstawowe narzędzia: formatowanie, daty, ikony.
 'use strict';
+// Podnoś razem ze stałą C w sw.js.
+const VER = 8;
 const $ = (s, r = document) => r.querySelector(s),
   KEY = 'rytm-dnia-1',
   MEALS = ['Śniadanie', 'Obiad', 'Kolacja', 'Przekąski'],

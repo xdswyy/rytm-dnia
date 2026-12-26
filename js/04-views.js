@@ -203,6 +203,7 @@ ${
         db.theme,
       )}
 ${modsHtml()}
+<h2 class="hd">Aktualizacja</h2><div class="list"><button class="row" data-a="update"><span class="g"><b>Sprawdź aktualizacje</b><small>Masz wersję ${VER}. Dane zostają bez zmian.</small></span>${ic('next')}</button></div>
 <h2 class="hd">Twoje dane</h2><p class="mut">Wszystko jest zapisane tylko na tym urządzeniu. Usunięcie aplikacji usuwa też dane, więc co jakiś czas zrób kopię.</p><div class="btns mt"><button class="b g" data-a="backup">Zapisz kopię</button><button class="b g" data-a="restore">Wczytaj kopię</button></div>${er.length ? '<button class="b w" style="margin-top:8px" data-a="report">Zapisz raport błędów</button>' : ''}<button class="link danger" data-a="wipe">Usuń wszystkie dane</button></section>
 <section class="col2"><div class="row sp"><h2>Stały plan tygodnia</h2><button class="link" data-a="tpl">Dodaj punkt</button></div>${
         weekRules().length

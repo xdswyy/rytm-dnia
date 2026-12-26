@@ -184,3 +184,22 @@ addEventListener('storage', (e) => {
       logErr(x.message);
     }
 });
+
+Object.assign(A_, {
+  /* Pyta serwer o numer wersji. Czyści tylko pliki aplikacji, nigdy dane. */
+  async update() {
+    toast('Sprawdzam…');
+    let v;
+    try {
+      const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' });
+      v = +/rytm-(\d+)/.exec(await r.text())[1];
+    } catch (e) {
+      return toast('Nie udało się sprawdzić. Połącz się z internetem i spróbuj ponownie.');
+    }
+    if (v <= VER) return toast('Masz najnowszą wersję.');
+    toast('Pobieram wersję ' + v + '…');
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    for (const k of await caches.keys()) await caches.delete(k);
+    location.reload();
+  },
+});
